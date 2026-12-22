@@ -42,6 +42,7 @@ import { TaxModule } from './tax/tax.module';
 import { MlModule } from './ml/ml.module';
 import { TransactionDisputeModule } from './transaction-dispute/transaction-dispute.module';
 import { SavingsStreakModule } from './savings-streak/savings-streak.module';
+import { SavingsLeaderboardModule } from './savings-leaderboard/savings-leaderboard.module';
 import { ReferralModule } from './referral/referral.module';
 
 @Module({
@@ -151,6 +152,7 @@ import { ReferralModule } from './referral/referral.module';
     ReferralModule,
     TransactionDisputeModule,
     SavingsStreakModule,
+    SavingsLeaderboardModule,
   ],
 
   controllers: [AppController],

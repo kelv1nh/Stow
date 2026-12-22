@@ -102,6 +102,8 @@ export class WebhookDispatcherService {
   private async attemptDelivery(log: WebhookDeliveryLog): Promise<void> {
     const { endpoint, payload, event_type } = log;
     const attempt = log.attempt_count + 1;
+    let httpStatusCode: number | null = null;
+    let errorMessage: string | null = null;
 
     try {
       const signature = this.generateSignature(payload, endpoint.secret_key);
@@ -120,32 +122,48 @@ export class WebhookDispatcherService {
         },
       );
 
+      httpStatusCode = response.status;
       if (response.status >= 200 && response.status < 300) {
         log.status = DeliveryStatus.SUCCESS;
-        log.http_status_code = response.status;
         log.delivered_at = new Date();
         endpoint.last_delivery_at = new Date();
         endpoint.failure_count = 0;
       } else {
+        errorMessage = `Non-2xx response: ${response.status}`;
         this.scheduleRetry(log, attempt);
         endpoint.last_failure_at = new Date();
         endpoint.failure_count += 1;
       }
     } catch (error) {
+      errorMessage = error instanceof Error ? error.message : String(error);
+      if (error && typeof error === 'object' && 'response' in error) {
+        const response = error.response as { status?: number } | undefined;
+        httpStatusCode = response?.status ?? null;
+      }
       this.scheduleRetry(log, attempt);
       endpoint.last_failure_at = new Date();
       endpoint.failure_count += 1;
-
-      const errorMsg = error instanceof Error ? error.message : String(error);
-      log.error_message = errorMsg;
-
-      if (error && typeof error === 'object' && 'response' in error) {
-        const response = error.response;
-        log.http_status_code = response?.status || null;
-      }
     }
 
+    // Every attempt is kept, so failures can be inspected and retried later.
     log.attempt_count = attempt;
+    log.http_status_code = httpStatusCode;
+    log.error_message = errorMessage;
+    log.attempt_history = [
+      ...(log.attempt_history ?? []),
+      {
+        attempt,
+        attempted_at: new Date().toISOString(),
+        http_status_code: httpStatusCode,
+        error_message: errorMessage,
+      },
+    ];
+    this.logger.log(
+      `Webhook delivery ${log.id} attempt ${attempt}/${this.maxAttempts} (${event_type}): ${
+        errorMessage ?? `HTTP ${httpStatusCode}`
+      }`,
+    );
+
     await this.deliveryLogRepository.save(log);
     await this.endpointRepository.save(endpoint);
   }
@@ -154,6 +172,10 @@ export class WebhookDispatcherService {
     if (attempt >= this.maxAttempts) {
       log.status = DeliveryStatus.FAILED;
       log.next_retry_at = null;
+      // Alert: the delivery will not be retried automatically any more.
+      this.logger.error(
+        `ALERT: webhook delivery ${log.id} (${log.event_type}) to ${log.endpoint?.url} failed permanently after ${attempt} attempts; retry manually from the admin panel`,
+      );
     } else {
       const backoffMs = Math.min(Math.pow(2, attempt - 1) * 1000, 3600000); // cap at 1 hour
       log.next_retry_at = new Date(Date.now() + backoffMs);

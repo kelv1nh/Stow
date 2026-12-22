@@ -83,6 +83,10 @@ export class UpdateUserPreferencesDto {
   @IsString()
   @IsIanaTimezone()
   digest_timezone?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  show_on_leaderboard?: boolean;
 }
 
 export class UserPreferencesResponseDto {
@@ -98,6 +102,7 @@ export class UserPreferencesResponseDto {
   digest_frequency: 'daily' | 'weekly' | 'off';
   digest_hour: number;
   digest_timezone: string;
+  show_on_leaderboard: boolean;
   created_at: Date;
   updated_at: Date;
 }

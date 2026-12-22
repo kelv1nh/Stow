@@ -23,6 +23,10 @@ export interface GoalTemplate {
   targetAmount: string;
   /** Suggested time to reach the target, in months; used to derive a monthly pace. */
   recommendedMonths: number;
+  /** What the progress indicator for this goal type measures. */
+  progressLabel: string;
+  /** Short motivational line shown while the template is selected. */
+  tip: string;
 }
 
 export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
@@ -33,6 +37,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: LifeBuoy,
     targetAmount: "3000",
     recommendedMonths: 12,
+    progressLabel: "Expenses covered",
+    tip: "Saving a little every month builds the safety net that keeps a bad week from becoming a debt.",
   },
   {
     id: "vacation",
@@ -41,6 +47,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: Plane,
     targetAmount: "1500",
     recommendedMonths: 6,
+    progressLabel: "Trip budget funded",
+    tip: "Set a date and a daily budget. Seeing the trip on the calendar makes it easier to keep saving.",
   },
   {
     id: "new-laptop",
@@ -49,6 +57,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: Laptop,
     targetAmount: "1000",
     recommendedMonths: 5,
+    progressLabel: "Price saved",
+    tip: "Paying cash for the upgrade means no interest, and the tool is yours the day you buy it.",
   },
   {
     id: "education",
@@ -57,6 +67,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: GraduationCap,
     targetAmount: "2500",
     recommendedMonths: 10,
+    progressLabel: "Tuition funded",
+    tip: "Investing in your skills tends to pay back for years. Small steady deposits add up before term fees are due.",
   },
   {
     id: "car",
@@ -65,6 +77,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: Car,
     targetAmount: "5000",
     recommendedMonths: 18,
+    progressLabel: "Purchase price saved",
+    tip: "A larger down payment lowers what you borrow, so every saved amount reduces the cost of the car.",
   },
   {
     id: "home-deposit",
@@ -73,6 +87,8 @@ export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
     icon: Home,
     targetAmount: "10000",
     recommendedMonths: 24,
+    progressLabel: "Deposit saved",
+    tip: "Automate a fixed amount on payday. A deposit you never see is the one that grows fastest.",
   },
 ];
 

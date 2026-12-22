@@ -11,6 +11,9 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { ApiKeyGuard } from '../common/guards/api-key.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { Role } from '../common/enums/role.enum';
 import { Scopes } from '../common/decorators/scopes.decorator';
 
 import { WebhooksService } from './services/webhooks.service';
@@ -86,5 +89,17 @@ export class WebhooksController {
       parsedLimit,
       parsedOffset,
     );
+  }
+
+  /** Admin panel: re-queue a permanently failed delivery. */
+  @Post('endpoints/:id/deliveries/:deliveryId/retry')
+  @Scopes('webhooks:write')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Admin)
+  async retryDelivery(
+    @Param('id') id: string,
+    @Param('deliveryId') deliveryId: string,
+  ): Promise<WebhookDeliveryLog> {
+    return this.webhooksService.retryDelivery(id, deliveryId);
   }
 }

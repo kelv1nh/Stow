@@ -172,6 +172,9 @@ export class UsersService {
     if (dto.digest_timezone !== undefined) {
       prefs.digest_timezone = dto.digest_timezone;
     }
+    if (dto.show_on_leaderboard !== undefined) {
+      prefs.show_on_leaderboard = dto.show_on_leaderboard;
+    }
 
     const updated = await this.preferencesRepository.save(prefs);
 
@@ -188,6 +191,7 @@ export class UsersService {
       digest_frequency: updated.digest_frequency,
       digest_hour: updated.digest_hour,
       digest_timezone: updated.digest_timezone,
+      show_on_leaderboard: updated.show_on_leaderboard,
       created_at: updated.created_at,
       updated_at: updated.updated_at,
     };

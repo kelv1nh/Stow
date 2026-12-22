@@ -205,6 +205,28 @@ export default function GoalForm({
               months.
             </p>
           )}
+          {selectedTemplate && (
+            <div
+              data-testid="progress-setup"
+              className="mt-3 rounded-xl border border-border bg-background p-3"
+            >
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>{selectedTemplate.progressLabel}</span>
+                <span>0%</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label={selectedTemplate.progressLabel}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={0}
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-border"
+              >
+                <div className="h-full w-0 rounded-full bg-brand" />
+              </div>
+              <p className="mt-3 text-xs text-muted">{selectedTemplate.tip}</p>
+            </div>
+          )}
         </div>
       </div>
 

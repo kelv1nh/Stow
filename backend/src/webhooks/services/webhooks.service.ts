@@ -1,9 +1,17 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as crypto from 'crypto';
 import { WebhookEndpoint } from '../entities/webhook-endpoint.entity';
-import { WebhookDeliveryLog } from '../entities/webhook-delivery-log.entity';
+import {
+  WebhookDeliveryLog,
+  DeliveryStatus,
+} from '../entities/webhook-delivery-log.entity';
 import { CreateWebhookEndpointDto } from '../dto/create-webhook-endpoint.dto';
 import { UpdateWebhookEndpointDto } from '../dto/update-webhook-endpoint.dto';
 import { User } from '../../users/entities/user.entity';
@@ -104,6 +112,32 @@ export class WebhooksService {
     });
 
     return { logs, total };
+  }
+
+  /**
+   * Manually retry a delivery that failed permanently. The attempt counter
+   * restarts so the delivery gets the full retry budget again; the attempt
+   * history is kept. The dispatcher cron picks the delivery up.
+   */
+  async retryDelivery(
+    endpointId: string,
+    deliveryId: string,
+  ): Promise<WebhookDeliveryLog> {
+    const log = await this.deliveryLogRepository.findOne({
+      where: { id: deliveryId, endpoint: { id: endpointId } },
+    });
+
+    if (!log) {
+      throw new NotFoundException('Webhook delivery not found');
+    }
+    if (log.status !== DeliveryStatus.FAILED) {
+      throw new BadRequestException('Only failed deliveries can be retried');
+    }
+
+    log.status = DeliveryStatus.PENDING;
+    log.attempt_count = 0;
+    log.next_retry_at = new Date();
+    return this.deliveryLogRepository.save(log);
   }
 
   private generateSecretKey(): string {

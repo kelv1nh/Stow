@@ -15,6 +15,13 @@ export enum DeliveryStatus {
   FAILED = 'failed',
 }
 
+export interface WebhookAttemptRecord {
+  attempt: number;
+  attempted_at: string;
+  http_status_code: number | null;
+  error_message: string | null;
+}
+
 @Entity('webhook_delivery_logs')
 @Index(['endpoint'])
 @Index(['status'])
@@ -54,6 +61,10 @@ export class WebhookDeliveryLog {
 
   @Column({ type: 'timestamptz', nullable: true })
   next_retry_at: Date | null;
+
+  /** Every delivery attempt, in order: status code, error and timestamp. */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  attempt_history: WebhookAttemptRecord[];
 
   @CreateDateColumn()
   created_at: Date;

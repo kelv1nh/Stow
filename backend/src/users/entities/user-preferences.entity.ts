@@ -70,6 +70,10 @@ export class UserPreferences {
   @Column({ type: 'varchar', default: 'UTC' })
   digest_timezone: string;
 
+  /** When false, the user is left out of the public savings leaderboard. */
+  @Column({ default: true })
+  show_on_leaderboard: boolean;
+
   @CreateDateColumn()
   created_at: Date;
 
