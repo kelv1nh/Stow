@@ -664,7 +664,7 @@ fn settle_all_participants_in_different_order() {
     let p3_payout = c.client.settle(&id, &p3);
     assert_eq!(p3_payout, STAKE - 200 + 300);
     assert_eq!(c.client.get_challenge(&id).prize_pool, 400);
-    
+
     let p1_payout = c.client.settle(&id, &p1);
     assert_eq!(p1_payout, STAKE - 200 + 500);
     assert_eq!(c.client.get_challenge(&id).prize_pool, 400);
